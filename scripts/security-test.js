@@ -579,6 +579,93 @@ async function httpChecks() {
   });
   assert(goodOrigin.ok, "same-origin Origin with a valid token is accepted", `${goodOrigin.status}`);
 
+  // Production behind TLS termination (Render): Secure cookie must be issued when
+  // the trusted proxy marks the request as HTTPS, otherwise browser drops it and
+  // every unsafe request fails CSRF validation.
+  const prodProxy = await startServer({
+    NODE_ENV: "production",
+    RENDER: "true",
+    APP_ORIGIN: "",
+    SESSION_SECRET: "prod-secret-0123456789-prod-secret-0123456789",
+  });
+  const prodCsrfRes = await fetch(`${prodProxy.base}/api/csrf`, {
+    headers: { "X-Forwarded-Proto": "https" },
+  });
+  const prodCsrfBody = await prodCsrfRes.json();
+  const prodSetCookie = String(prodCsrfRes.headers.get("set-cookie") || "");
+  const prodCookie = prodSetCookie.split(";")[0];
+  assert(
+    prodCsrfRes.ok && typeof prodCsrfBody.csrfToken === "string" && prodCsrfBody.csrfToken.length >= 32,
+    "production proxy /api/csrf issues token",
+    `${prodCsrfRes.status}`
+  );
+  assert(
+    /;\s*secure/i.test(prodSetCookie) && /;\s*httponly/i.test(prodSetCookie) && /samesite=strict/i.test(prodSetCookie),
+    "production proxy session cookie has Secure+HttpOnly+SameSite=Strict",
+    prodSetCookie || "(missing)"
+  );
+  const prodOrigin = `https://127.0.0.1:${prodProxy.port}`;
+  const prodMissing = await fetch(`${prodProxy.base}/api/register`, {
+    method: "POST",
+    headers: {
+      Cookie: prodCookie,
+      Origin: prodOrigin,
+      "X-Forwarded-Proto": "https",
+      ...JSON_HEADERS,
+    },
+    body: JSON.stringify({
+      username: "prodcsrfuser",
+      displayName: "Prod CSRF",
+      password: "prod-password-12345",
+    }),
+  });
+  assert(
+    prodMissing.status === 403 && (await prodMissing.clone().json()).code === "CSRF",
+    "production proxy register rejects missing CSRF token",
+    `${prodMissing.status}`
+  );
+  const prodBad = await fetch(`${prodProxy.base}/api/register`, {
+    method: "POST",
+    headers: {
+      Cookie: prodCookie,
+      Origin: prodOrigin,
+      "X-Forwarded-Proto": "https",
+      "X-CSRF-Token": "invalid-token-value-that-is-long-enough-1234",
+      ...JSON_HEADERS,
+    },
+    body: JSON.stringify({
+      username: "prodcsrfuser",
+      displayName: "Prod CSRF",
+      password: "prod-password-12345",
+    }),
+  });
+  assert(
+    prodBad.status === 403 && (await prodBad.clone().json()).code === "CSRF",
+    "production proxy register rejects invalid CSRF token",
+    `${prodBad.status}`
+  );
+  const prodOk = await fetch(`${prodProxy.base}/api/register`, {
+    method: "POST",
+    headers: {
+      Cookie: prodCookie,
+      Origin: prodOrigin,
+      "X-Forwarded-Proto": "https",
+      "X-CSRF-Token": prodCsrfBody.csrfToken,
+      ...JSON_HEADERS,
+    },
+    body: JSON.stringify({
+      username: "prodcsrfuser",
+      displayName: "Prod CSRF",
+      password: "prod-password-12345",
+    }),
+  });
+  const prodOkBody = await prodOk.json().catch(() => ({}));
+  assert(
+    prodOk.status === 201 && prodOkBody.user?.username === "prodcsrfuser" && typeof prodOkBody.csrfToken === "string",
+    "production proxy register succeeds with valid CSRF token and forwarded HTTPS",
+    `${prodOk.status} ${(prodOkBody.error || "").slice(0, 80)}`
+  );
+
   // Login timing: coarse integration observation (never claimed as proof).
   const measure = async (bodyBody) => {
     const client = makeClient(server.base);

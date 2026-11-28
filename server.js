@@ -216,10 +216,23 @@ async function sweepStaleAttachments() {
 // proxy that does not strip a client-supplied header) would otherwise let any
 // caller choose req.ip and bypass every IP-keyed rate limit. Set TRUST_PROXY
 // explicitly to the exact number of trusted hops in front of this process.
+//
+// On Render, TLS terminates at the platform edge and Node receives plain HTTP.
+// Without trusting that first hop, req.secure is false in production and
+// express-session refuses to set the Secure session cookie, breaking CSRF/session
+// bootstrapping. Default to one trusted hop on Render when TRUST_PROXY is unset;
+// operators can still override it explicitly (including 0/false).
+const renderProxyDefault = process.env.RENDER ? 1 : false;
+const trustProxyEnv = process.env.TRUST_PROXY;
 app.set("trust proxy",
-  process.env.TRUST_PROXY !== undefined
-    ? (Number.isInteger(Number(process.env.TRUST_PROXY)) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY)
-    : false);
+  trustProxyEnv !== undefined
+    ? (Number.isInteger(Number(trustProxyEnv)) ? Number(trustProxyEnv) : trustProxyEnv)
+    : renderProxyDefault);
+if (isProduction && app.get("trust proxy") === false) {
+  logger.warn("trust_proxy_unset_in_production", {
+    hint: "Set TRUST_PROXY to the number of trusted reverse-proxy hops when running behind HTTPS termination; secure session cookies require req.secure."
+  });
+}
 app.use(logger.requestMiddleware);
 app.use(helmet({
   contentSecurityPolicy: {

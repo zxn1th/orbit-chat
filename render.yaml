@@ -13,6 +13,14 @@ services:
         value: 24.15.0
       - key: NODE_ENV
         value: production
+      # Render terminates TLS at its edge; trusting the first proxy hop lets
+      # Express recognize HTTPS (req.secure) so Secure session cookies are set.
+      - key: TRUST_PROXY
+        value: "1"
+      # Set to the public HTTPS origin (e.g. https://your-app.onrender.com).
+      # Used for strict Origin checks and WebAuthn RP origin derivation.
+      - key: APP_ORIGIN
+        sync: false
       - key: SESSION_SECRET
         generateValue: true
       - key: REGISTRATION_MODE
