@@ -1,0 +1,39 @@
+services:
+  orbit:
+    build: .
+    image: orbit-chat:local
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATA_DIR: /app/data
+      UPLOAD_DIR: /app/private-uploads
+    ports:
+      - "${ORBIT_BIND_ADDRESS:-127.0.0.1}:3000:3000"
+    volumes:
+      - orbit-data:/app/data
+      - orbit-uploads:/app/private-uploads
+    read_only: true
+    tmpfs:
+      - /tmp
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 30s
+      timeout: 4s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  orbit-data:
+  orbit-uploads:

@@ -1,0 +1,1992 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080d1b" />
+    <title>Orbit Chat</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311182b'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='19' font-weight='bold' text-anchor='middle' fill='%239d8cff'%3EO%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/liquid-glass.css" />
+  </head>
+  <body>
+    <main id="auth-screen" class="auth-wrap">
+      <section class="auth-card">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <ellipse cx="24" cy="24" rx="17" ry="11" transform="rotate(-38 24 24)" />
+            <ellipse class="orbit-core" cx="24" cy="24" rx="12" ry="18" transform="rotate(42 24 24)" />
+          </svg>
+        </div>
+        <p class="eyebrow">YOUR PRIVATE SPACE</p>
+        <h1>Orbit Chat</h1>
+        <p class="muted">A small space for your people.</p>
+        <div class="tabs">
+          <button class="tab active" data-auth="login">Sign in</button>
+          <button class="tab" data-auth="register">Create account</button>
+        </div>
+        <form id="auth-form">
+          <label
+            >Username<input name="username" autocomplete="username" minlength="3" maxlength="24" required /><span
+              class="tiny muted"
+              >Permanent. 3–20 characters; starts with a letter.</span
+            ></label
+          >
+          <label id="display-name-label" class="hidden"
+            >Display name<input
+              name="displayName"
+              maxlength="32"
+              autocomplete="nickname"
+              placeholder="How friends see you"
+          /></label>
+          <label
+            >Password<input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              minlength="12"
+              maxlength="128"
+              required
+          /></label>
+          <label id="invite-label" class="hidden"
+            >Invitation code<input name="inviteCode" maxlength="128" autocomplete="off" /><span class="tiny muted"
+              >Required on invitation-only instances.</span
+            ></label
+          >
+          <button class="primary full" type="submit" id="auth-submit">Sign in</button>
+        </form>
+        <button id="passkey-login" class="secondary full" type="button">Sign in with a passkey</button>
+        <p class="tiny muted auth-passkey-hint">
+          Passkeys sign you in. A password or linked device still unlocks encrypted history.
+        </p>
+        <p id="auth-status" class="status" role="status"></p>
+        <section
+          id="incoming-device-link"
+          class="incoming-device-link hidden"
+          aria-labelledby="incoming-device-link-title"
+        >
+          <strong id="incoming-device-link-title">Link this browser</strong>
+          <p id="incoming-device-link-info" class="tiny muted">A trusted device will approve this request.</p>
+          <button id="request-device-link" class="secondary full" type="button">
+            Request link from another device
+          </button>
+        </section>
+        <button id="open-recovery-dialog" class="text-button auth-recovery-link" type="button">
+          Recover with Recovery Key
+        </button>
+        <p class="tiny muted">Private chats begin after a connection request is accepted.</p>
+      </section>
+    </main>
+
+    <main id="app-screen" class="app hidden">
+      <aside class="sidebar" aria-label="Orbit navigation">
+        <div class="side-brand" aria-label="Orbit Chat">
+          <div class="brand-mark small" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <ellipse cx="24" cy="24" rx="17" ry="11" transform="rotate(-38 24 24)" />
+              <ellipse class="orbit-core" cx="24" cy="24" rx="12" ry="18" transform="rotate(42 24 24)" />
+            </svg>
+          </div>
+          <div><strong>Orbit</strong><span>private messages</span></div>
+        </div>
+        <nav class="side-actions" aria-label="Messaging actions">
+          <button id="new-dm" class="nav-action" type="button" title="Find people">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.5" />
+              <path d="m16 16 4.5 4.5M10.8 7.5v6.6M7.5 10.8h6.6" /></svg
+            ><span>Find people</span>
+          </button>
+          <button id="open-requests" class="nav-action" type="button" title="Connection requests">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 2v-4a2 2 0 0 1-3-2V7.5a2 2 0 0 1 2-2Z" />
+              <path d="M8 11h8M8 14.5h5" /></svg
+            ><span>Requests</span><span id="request-count" class="request-count hidden">0</span>
+          </button>
+          <button id="new-group" class="nav-action" type="button" title="Create group">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="9" cy="8" r="3" />
+              <path d="M3 19v-1.2A4.8 4.8 0 0 1 7.8 13h2.4a4.8 4.8 0 0 1 4.8 4.8V19M17 8h5M19.5 5.5v5" /></svg
+            ><span>Create group</span>
+          </button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <button id="open-settings" class="nav-action settings-button" type="button" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 3.2 14 4l2-.8 1.6 1.6-.8 2  .8 2 2 .8v2.3l-2 .8-.8 2 .8 2-1.6 1.6-2-.8-2 .8-.8 2H9.7l-.8-2-2-.8-2 .8-1.6-1.6.8-2-.8-2-2-.8V9.6l2-.8.8-2-.8-2L6.9 3.2l2 .8 2-.8Z"
+              transform="translate(2 0) scale(.83)"
+            />
+            <circle cx="12" cy="12" r="3" /></svg
+          ><span>Settings</span>
+        </button>
+        <div class="profile">
+          <div class="avatar" id="my-avatar">?</div>
+          <div class="profile-info"><strong id="my-name">You</strong><span id="my-username">@username</span></div>
+          <div class="profile-actions">
+            <button
+              id="edit-profile"
+              class="icon-button"
+              type="button"
+              title="Edit display name"
+              aria-label="Edit display name"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m14 5 5 5M4 20l4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20Z" />
+              </svg>
+            </button>
+            <button
+              id="delete-account"
+              class="icon-button"
+              type="button"
+              title="Delete account"
+              aria-label="Delete account"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m3.5 3v6m5-6v6" />
+              </svg>
+            </button>
+            <button id="logout" class="icon-button" type="button" title="Sign out" aria-label="Sign out">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M14 8l4 4-4 4m4-4H9" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+      <section class="conversation-panel" aria-label="Conversations">
+        <header class="conversation-heading">
+          <div class="mobile-brand">
+            <div class="brand-mark small" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <ellipse cx="24" cy="24" rx="17" ry="11" transform="rotate(-38 24 24)" />
+                <ellipse class="orbit-core" cx="24" cy="24" rx="12" ry="18" transform="rotate(42 24 24)" />
+              </svg>
+            </div>
+            <div><strong>Orbit Chat</strong><span>Your personal space</span></div>
+          </div>
+          <div class="conversation-title">
+            <p class="eyebrow">YOUR ORBIT</p>
+            <div class="conversation-title-row">
+              <h1>Messages</h1>
+              <button id="open-message-search" class="secondary search-messages-button" type="button">
+                Search messages
+              </button>
+            </div>
+          </div>
+          <div class="mobile-heading-actions">
+            <button
+              class="mobile-create-group"
+              type="button"
+              data-mobile-action="new-group"
+              aria-label="Create a group"
+              title="Create a group"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9" cy="8" r="3" />
+                <path d="M3 19v-1.2A4.8 4.8 0 0 1 7.8 13h2.4a4.8 4.8 0 0 1 4.8 4.8V19M17 8h5M19.5 5.5v5" />
+              </svg>
+            </button>
+            <details class="mobile-account">
+              <summary aria-label="Account menu"><span id="mobile-profile-avatar" class="avatar">?</span></summary>
+              <div class="mobile-account-menu">
+                <button type="button" data-mobile-action="edit-profile">Edit profile</button>
+                <button type="button" data-mobile-action="delete-account">Delete account</button>
+                <button type="button" data-mobile-action="logout">Sign out</button>
+              </div>
+            </details>
+          </div>
+        </header>
+        <label class="conversation-search"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.5" />
+            <path d="m16 16 4.5 4.5" /></svg
+          ><input
+            id="conversation-search"
+            type="search"
+            placeholder="Search conversations"
+            autocomplete="off"
+            aria-label="Search conversations"
+          /><kbd>⌘ K</kbd></label
+        >
+        <div class="conversation-filters" role="group" aria-label="Filter conversations">
+          <button type="button" class="filter-chip active" data-conversation-filter="all" aria-pressed="true">
+            All
+          </button>
+          <button type="button" class="filter-chip" data-conversation-filter="unread" aria-pressed="false">
+            Unread
+          </button>
+        </div>
+        <div class="attention-toolbar">
+          <div class="home-view-switch" role="group" aria-label="Conversation home view">
+            <button
+              type="button"
+              id="home-view-list"
+              data-home-view="list"
+              aria-pressed="true"
+              aria-controls="conversation-list"
+              class="active"
+            >
+              List
+            </button>
+            <button
+              type="button"
+              id="home-view-orbit"
+              data-home-view="orbit"
+              aria-pressed="false"
+              aria-controls="orbit-home"
+              tabindex="-1"
+            >
+              Orbit
+            </button>
+          </div>
+          <button
+            id="focus-toggle"
+            class="focus-toggle"
+            type="button"
+            aria-pressed="false"
+            title="Pause non-core notifications"
+          >
+            Focus off
+          </button>
+        </div>
+        <section id="drift-reminders" class="drift-reminders hidden" aria-label="Gentle reminders"></section>
+        <div id="conversation-list" class="conversation-list" role="list" aria-label="Your conversations"></div>
+        <section id="orbit-home" class="orbit-home hidden" role="region" aria-label="Orbit home view" hidden>
+          <div class="orbit-scene" aria-hidden="true">
+            <svg viewBox="0 0 360 360" focusable="false">
+              <circle cx="180" cy="180" r="52" />
+              <circle cx="180" cy="180" r="94" />
+              <circle cx="180" cy="180" r="136" />
+              <circle cx="180" cy="180" r="174" />
+              <circle class="orbit-sun" cx="180" cy="180" r="8" />
+            </svg>
+            <div id="orbit-planets" class="orbit-planets"></div>
+          </div>
+          <div id="orbit-ring-summary" class="orbit-ring-summary"></div>
+          <div id="orbit-groups" class="orbit-groups"></div>
+        </section>
+        <nav class="mobile-bottom-nav" aria-label="Quick navigation">
+          <button type="button" class="mobile-nav-item active" data-mobile-action="chats" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5.5h16v11H9l-5 3v-14Z" />
+              <path d="M8 10h8M8 13.5h5" /></svg
+            ><span>Chats</span>
+          </button>
+          <button type="button" class="mobile-nav-item" data-mobile-action="new-dm">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.5" />
+              <path d="m16 16 4.5 4.5" /></svg
+            ><span>Explore</span>
+          </button>
+          <button type="button" class="mobile-nav-item" data-mobile-action="open-requests">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 2v-4a2 2 0 0 1-3-2V7.5a2 2 0 0 1 2-2Z" />
+              <path d="M8 11h8M8 14.5h5" /></svg
+            ><span>Requests</span><span id="mobile-request-count" class="mobile-request-count hidden"></span>
+          </button>
+          <button type="button" class="mobile-nav-item" data-mobile-action="open-settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.8 1.8 0 0 0-1.8.3l-.2.1h-3.3l-.1-.2a1.8 1.8 0 0 0-1.5-1.1 1.8 1.8 0 0 0-1.7.9l-.1.2-2.9-1.7.1-.2a1.8 1.8 0 0 0-.3-1.8l-.1-.2v-3.3l.2-.1a1.8 1.8 0 0 0 1.1-1.5 1.8 1.8 0 0 0-.9-1.7l-.2-.1 1.7-2.9.2.1a1.8 1.8 0 0 0 1.8-.3l.2-.1h3.3l.1.2a1.8 1.8 0 0 0 1.5 1.1 1.8 1.8 0 0 0 1.7-.9l.1-.2 2.9 1.7-.1.2a1.8 1.8 0 0 0 .3 1.8l.1.2v3.3l-.2.1a1.8 1.8 0 0 0-.5 1.1Z"
+              /></svg
+            ><span>Settings</span>
+          </button>
+        </nav>
+      </section>
+      <section id="chat-area" class="chat-area">
+        <header class="chat-header">
+          <button id="mobile-back" class="mobile-back" type="button" aria-label="Back to chats">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7M8 12h12" /></svg>
+          </button>
+          <div class="chat-identity">
+            <div id="chat-avatar" class="avatar chat-avatar" aria-hidden="true">✦</div>
+            <div>
+              <h2 id="chat-title">Welcome</h2>
+              <p id="chat-subtitle" class="muted">Choose a conversation to begin.</p>
+            </div>
+          </div>
+          <div class="chat-header-meta">
+            <button
+              id="open-decisions"
+              class="call-action hidden"
+              type="button"
+              aria-label="Open decision log"
+              title="Decision log"
+            >
+              Decisions
+            </button>
+            <button
+              id="open-constellation"
+              class="call-action hidden"
+              type="button"
+              aria-label="Open Constellation board"
+              title="Constellation"
+            >
+              Board
+            </button>
+            <button
+              id="open-group-management"
+              class="call-action hidden"
+              type="button"
+              aria-label="Manage group"
+              title="Manage group"
+            >
+              Group
+            </button>
+            <button
+              id="new-poll"
+              class="call-action hidden"
+              type="button"
+              aria-label="Create a poll"
+              title="Create a poll"
+            >
+              Poll
+            </button>
+            <button
+              id="new-event"
+              class="call-action hidden"
+              type="button"
+              aria-label="Create an event"
+              title="Create an event"
+            >
+              Event
+            </button>
+            <button
+              id="send-knock"
+              class="call-action send-knock hidden"
+              type="button"
+              aria-label="Send a polite Knock"
+              title="Send a Knock"
+            >
+              Knock
+            </button>
+            <button
+              id="safety-numbers-button"
+              class="call-action safety-numbers-button hidden"
+              type="button"
+              aria-label="Compare safety numbers"
+              title="Compare safety numbers"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3 19 6v5c0 4.8-3.2 8-7 10-3.8-2-7-5.2-7-10V6l7-3Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </button>
+            <div id="call-actions" class="call-actions hidden" aria-label="Call options">
+              <button
+                id="audio-call"
+                class="call-action"
+                type="button"
+                aria-label="Start voice call"
+                title="Start voice call"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M5 4h4l2 5-2.5 1.5a14 14 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"
+                  />
+                </svg>
+              </button>
+              <button
+                id="video-call"
+                class="call-action"
+                type="button"
+                aria-label="Start video call"
+                title="Start video call"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="6" width="12" height="12" rx="2" />
+                  <path d="m15 10 6-3v10l-6-3" />
+                </svg>
+              </button>
+            </div>
+            <div id="group-call-actions" class="call-actions hidden" aria-label="Group call options">
+              <button
+                id="group-audio-call"
+                class="call-action"
+                type="button"
+                aria-label="Start group voice call"
+                title="Start group voice call"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M5 4h4l2 5-2.5 1.5a14 14 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"
+                  />
+                </svg>
+              </button>
+              <button
+                id="group-video-call"
+                class="call-action"
+                type="button"
+                aria-label="Start group video call"
+                title="Start group video call"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="6" width="12" height="12" rx="2" />
+                  <path d="m15 10 6-3v10l-6-3" />
+                </svg>
+              </button>
+              <button
+                id="join-hearth"
+                class="call-action hearth-join-button"
+                type="button"
+                aria-label="Join Hearth voice room"
+                title="Join Hearth"
+              >
+                Hearth
+              </button>
+            </div>
+            <span id="connection-status" class="connection" role="status" aria-live="polite"><i></i> Connecting</span>
+          </div>
+        </header>
+        <div id="welcome" class="welcome">
+          <div class="welcome-orbit" aria-hidden="true">
+            <div class="brand-mark">
+              <svg viewBox="0 0 48 48">
+                <ellipse cx="24" cy="24" rx="17" ry="11" transform="rotate(-38 24 24)" />
+                <ellipse class="orbit-core" cx="24" cy="24" rx="12" ry="18" transform="rotate(42 24 24)" />
+              </svg>
+            </div>
+          </div>
+          <h2>Your people, in one place.</h2>
+          <p>Find someone and send a connection request to start chatting.</p>
+          <section id="onboarding-card" class="onboarding-card hidden" aria-labelledby="onboarding-title">
+            <h3 id="onboarding-title">A few quiet first steps</h3>
+            <p id="onboarding-recovery-note" class="tiny muted">
+              A Recovery Key can help you restore encrypted data if you lose your password.
+            </p>
+            <div class="onboarding-actions">
+              <button id="onboarding-theme" class="secondary" type="button">Choose a theme</button>
+              <button id="onboarding-recovery" class="secondary" type="button">Create Recovery Key</button>
+              <button id="onboarding-find-people" class="secondary" type="button">Find people</button>
+            </div>
+            <button id="onboarding-dismiss" class="text-button" type="button">Done for now</button>
+          </section>
+          <p id="welcome-status" class="tiny muted" role="status" aria-live="polite"></p>
+        </div>
+        <div
+          id="messages"
+          class="messages hidden"
+          role="log"
+          aria-label="Conversation messages"
+          aria-live="off"
+          aria-relevant="additions"
+        ></div>
+        <section
+          id="pulse-reminders"
+          class="pulse-reminders hidden"
+          role="status"
+          aria-live="polite"
+          aria-label="Local reply reminders"
+        ></section>
+        <div id="transfer-panel" class="transfer-panel hidden" aria-live="polite"></div>
+        <div id="composer" class="composer hidden">
+          <div id="typing-indicator" class="typing-indicator hidden" aria-live="polite">
+            <span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="typing-text">Someone is typing</span>
+          </div>
+          <div id="e2ee-status" class="e2ee-status hidden"></div>
+          <div id="reply-context" class="reply-context hidden" aria-live="polite">
+            <div><strong id="reply-context-author">Replying</strong><span id="reply-context-text"></span></div>
+            <button id="reply-cancel" type="button" class="icon-button" aria-label="Cancel reply">×</button>
+          </div>
+          <div id="undo-send-notice" class="undo-send-notice hidden" role="status" aria-live="polite">
+            <span>Message sent</span><button id="undo-send-button" type="button" class="text-button">Undo</button>
+          </div>
+          <div id="voice-status" class="voice-status hidden" aria-live="polite"></div>
+          <div class="pulse-controls">
+            <label
+              >Reply intent
+              <select id="pulse-intent" aria-describedby="pulse-help">
+                <option value="">No chip</option>
+                <option value="no-reply">No reply needed</option>
+                <option value="reply-free">Reply when free</option>
+                <option value="need-answer">Need answer by…</option>
+                <option value="fyi">FYI</option>
+              </select>
+            </label>
+            <label id="pulse-due-label" class="hidden"
+              >Reply by
+              <input id="pulse-due" type="datetime-local" />
+            </label>
+            <span id="pulse-help" class="tiny muted"
+              >Pulse is encrypted with the message. A due-time reminder stays on this device.</span
+            >
+          </div>
+          <div id="recording-panel" class="recording-panel hidden" aria-live="polite">
+            <span class="recording-live"><i></i> REC</span>
+            <time id="recording-time">00:00</time>
+            <div id="recording-waveform" class="recording-waveform" aria-label="Live audio waveform"></div>
+            <button id="cancel-recording" type="button" class="recording-cancel">Cancel</button>
+            <span class="recording-hint">Stop to send</span>
+          </div>
+          <div
+            id="mention-suggestions"
+            class="mention-suggestions hidden"
+            role="listbox"
+            aria-label="Group member mentions"
+          ></div>
+          <p id="mention-help" class="tiny muted hidden">
+            Type @ to find a group member. Mentions highlight the username but do not send a notification.
+          </p>
+          <form id="message-form">
+            <label class="attach-button" title="Attach an encrypted file" aria-label="Attach an encrypted file"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m20.2 11.5-7.9 7.9a5.3 5.3 0 0 1-7.5-7.5l8.1-8.1a3.5 3.5 0 0 1 5 5l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.2-7.2"
+                /></svg
+              ><input id="file-input" type="file" hidden
+            /></label>
+            <button
+              id="record-voice"
+              class="voice-button"
+              type="button"
+              title="Record voice message"
+              aria-label="Record voice message"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="12" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" />
+              </svg>
+            </button>
+            <input
+              id="message-input"
+              autocomplete="off"
+              maxlength="4000"
+              placeholder="Write a message…"
+              aria-label="Message"
+            />
+            <button class="primary send-button" type="submit" aria-label="Send message" title="Send message">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m21 3-7.2 18-3.5-7.3L3 10.2 21 3Z" />
+                <path d="M10.3 13.7 21 3" />
+              </svg>
+            </button>
+          </form>
+          <div id="transliteration-suggestion" class="transliteration-suggestion hidden" role="status" aria-live="polite">
+            <span>Hindi suggestion: <bdi id="transliteration-preview" lang="hi"></bdi></span>
+            <button id="use-transliteration" class="text-button" type="button">Use suggestion</button>
+          </div>
+          <p id="message-send-status" class="tiny muted hidden" role="status" aria-live="polite"></p>
+          <p class="tiny muted" id="composer-hint">
+            Attachments are encrypted on your device before upload. Large files transfer in 16 MB chunks.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="call-dialog" class="call-dialog" aria-labelledby="call-peer-name">
+      <section class="call-stage">
+        <video
+          id="remote-call-video"
+          class="remote-call-video hidden"
+          autoplay
+          playsinline
+          aria-label="Remote video"
+        ></video>
+        <audio id="remote-call-audio" autoplay></audio>
+        <div id="call-remote-placeholder" class="call-remote-placeholder" aria-hidden="true">
+          <div id="call-peer-avatar" class="call-peer-avatar">✦</div>
+        </div>
+        <div
+          id="group-call-gallery"
+          class="group-call-gallery hidden"
+          role="list"
+          aria-label="Group call participants"
+          aria-live="polite"
+          aria-relevant="additions removals text"
+        ></div>
+        <section id="call-lobby" class="call-lobby hidden" aria-label="Group call waiting room">
+          <h3>Waiting to join</h3>
+          <div
+            id="call-lobby-requests"
+            class="call-lobby-requests"
+            role="list"
+            aria-live="polite"
+            aria-label="Members waiting for admission"
+          ></div>
+        </section>
+        <video
+          id="local-call-video"
+          class="local-call-video hidden"
+          autoplay
+          playsinline
+          muted
+          aria-label="Your camera preview"
+        ></video>
+        <button id="call-close" class="call-close" type="button" aria-label="Minimize call">⌄</button>
+        <div class="call-caption">
+          <h2 id="call-peer-name">Call</h2>
+          <p id="call-status" role="status" aria-live="polite">Ready</p>
+          <p id="call-quality-status" class="call-quality-status" role="status" aria-live="polite">
+            Network check pending
+          </p>
+          <p id="call-identity-status" class="call-privacy-note">Encrypted media · no server recording</p>
+          <p id="call-verification-string" class="call-verification-string" aria-label="Call verification string"></p>
+        </div>
+        <div class="call-tools" aria-label="Call settings">
+          <button id="call-device-check" class="call-tool" type="button">Check devices</button>
+          <label class="call-device-select"
+            ><span>Mic</span
+            ><select id="call-microphone" aria-label="Call microphone">
+              <option value="">Default</option>
+            </select></label
+          >
+          <label class="call-device-select"
+            ><span>Camera</span
+            ><select id="call-camera" aria-label="Call camera">
+              <option value="">Default</option>
+            </select></label
+          >
+          <label class="call-device-select"
+            ><span>Speaker</span
+            ><select id="call-speaker" aria-label="Call speaker">
+              <option value="">Default</option>
+            </select></label
+          >
+          <button id="call-verify-peer" class="call-tool" type="button" aria-pressed="false">Verify identity</button>
+          <button id="call-verify-members" class="call-tool hidden" type="button">Compare members</button>
+          <label class="call-toggle"><input id="call-relay-only" type="checkbox" /><span>Hide my IP</span></label>
+          <label class="call-toggle"><input id="call-low-data" type="checkbox" /><span>Low data</span></label>
+          <label id="call-hd-toggle" class="call-toggle" title="Use up to 720p when your camera and network allow it"
+            ><input id="call-hd-video" type="checkbox" /><span>HD video</span></label
+          >
+        </div>
+        <details class="call-history-details">
+          <summary>Recent calls · this device</summary>
+          <div id="call-history-list" role="list" aria-label="Encrypted local call history"></div>
+        </details>
+        <div id="call-incoming-actions" class="call-controls hidden">
+          <button id="decline-call" class="call-control call-decline" type="button">
+            <span aria-hidden="true">×</span><span>Decline</span>
+          </button>
+          <button id="accept-call" class="call-control call-accept" type="button">
+            <span aria-hidden="true">✓</span><span>Answer</span>
+          </button>
+        </div>
+        <div id="call-setup-actions" class="call-controls hidden">
+          <button id="start-outgoing-call" class="call-control call-accept" type="button">Start call</button>
+          <button id="cancel-call-setup" class="call-control" type="button">Cancel</button>
+        </div>
+        <div id="call-outgoing-actions" class="call-controls hidden">
+          <button id="cancel-call" class="call-control call-decline" type="button">
+            <span aria-hidden="true">×</span><span>Cancel call</span>
+          </button>
+        </div>
+        <div id="call-waiting-actions" class="call-controls hidden">
+          <p id="call-waiting-status" role="status" aria-live="polite">Waiting for admission</p>
+          <button id="join-admitted-group-call" class="call-control call-accept hidden" type="button">Join call</button>
+          <button id="cancel-group-knock" class="call-control call-decline" type="button">Cancel request</button>
+        </div>
+        <div id="call-connected-actions" class="call-controls hidden">
+          <button id="enable-call-audio" class="call-control hidden" type="button">Enable audio</button>
+          <button id="toggle-call-mic" class="call-control" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="12" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" /></svg
+            ><span>Mute mic</span>
+          </button>
+          <button id="toggle-call-camera" class="call-control hidden" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="6" width="12" height="12" rx="2" />
+              <path d="m15 10 6-3v10l-6-3" /></svg
+            ><span>Turn camera off</span>
+          </button>
+          <button id="flip-call-camera" class="call-control hidden" type="button">Flip camera</button>
+          <button id="share-call-screen" class="call-control" type="button">Share screen</button>
+          <button id="call-picture-in-picture" class="call-control" type="button">Picture in picture</button>
+          <button id="call-captions-toggle" class="call-control" type="button" aria-pressed="false">Captions</button>
+          <button id="call-raise-hand" class="call-control hidden" type="button" aria-pressed="false">
+            Raise hand
+          </button>
+          <button id="call-layout-toggle" class="call-control hidden" type="button" aria-pressed="false">
+            Spotlight
+          </button>
+          <button id="call-mute-participants" class="call-control hidden" type="button" aria-pressed="false">
+            Mute members
+          </button>
+          <button id="call-pulse" class="call-control" type="button">2-minute call</button>
+          <button id="call-chat-toggle" class="call-control" type="button" aria-expanded="false">Chat</button>
+          <button id="end-call" class="call-control call-decline" type="button">
+            <span aria-hidden="true">×</span><span>End call</span>
+          </button>
+        </div>
+        <div id="call-reactions" class="call-reactions hidden" role="group" aria-label="Call reactions">
+          <button type="button" data-call-reaction="👍" aria-label="React with thumbs up">👍</button>
+          <button type="button" data-call-reaction="❤️" aria-label="React with heart">❤️</button>
+          <button type="button" data-call-reaction="😂" aria-label="React with laughter">😂</button>
+          <button type="button" data-call-reaction="👏" aria-label="React with applause">👏</button>
+        </div>
+        <div
+          id="call-caption-display"
+          class="call-caption-display hidden"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions text"
+        ></div>
+        <section id="call-chat-panel" class="call-chat-panel hidden" aria-label="Encrypted in-call chat">
+          <div id="call-chat-history" class="call-chat-history" role="log" aria-live="polite"></div>
+          <form id="call-chat-form" class="call-chat-form">
+            <label class="sr-only" for="call-chat-input">Encrypted message</label
+            ><input id="call-chat-input" maxlength="1000" placeholder="Write a private message…" /><button
+              class="primary"
+              type="submit"
+            >
+              Send
+            </button>
+          </form>
+        </section>
+      </section>
+    </dialog>
+    <dialog
+      id="group-call-verification-dialog"
+      class="group-call-verification-dialog"
+      aria-labelledby="group-call-verification-title"
+    >
+      <section class="group-call-verification-shell">
+        <div class="requests-heading">
+          <div>
+            <h2 id="group-call-verification-title">Compare group identities</h2>
+            <p class="muted">Read the short code aloud with each person over a separate trusted channel.</p>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="group-call-verification-dialog"
+            aria-label="Close identity comparison"
+          >
+            ×
+          </button>
+        </div>
+        <p id="group-call-verification-status" class="tiny muted" role="status" aria-live="polite"></p>
+        <div
+          id="group-call-verification-list"
+          class="group-call-verification-list"
+          role="list"
+          aria-label="Group member identity codes"
+        ></div>
+      </section>
+    </dialog>
+    <aside id="mini-call-bar" class="mini-call-bar hidden" aria-live="polite">
+      <button id="restore-call" class="mini-call-main" type="button">
+        <span class="mini-call-dot" aria-hidden="true"></span><span id="mini-call-label" class="mini-call-label"
+          >Call active</span
+        ><span id="mini-call-status">Encrypted</span>
+      </button>
+      <button id="mini-call-end" class="mini-call-end" type="button" aria-label="End call">End</button>
+    </aside>
+    <aside id="call-after-card" class="call-after-card hidden" role="region" aria-labelledby="call-after-title">
+      <header class="call-after-header">
+        <h2 id="call-after-title">Call follow-up</h2>
+        <button id="call-after-close" class="icon-button" type="button" aria-label="Dismiss call follow-up">×</button>
+      </header>
+      <p class="call-after-hint">
+        Suggestions come from on-device captions. Choose or edit one before saving; nothing is saved automatically.
+      </p>
+      <div
+        id="call-after-suggestions"
+        class="call-after-suggestions"
+        role="group"
+        aria-label="Suggested follow-ups"
+      ></div>
+      <label class="sr-only" for="call-after-note">Follow-up text</label>
+      <textarea id="call-after-note" rows="2" maxlength="500" placeholder="Add a follow-up…"></textarea>
+      <p id="call-after-status" class="call-after-status" role="status" aria-live="polite"></p>
+      <div class="call-after-actions">
+        <button id="call-after-save-loop" class="secondary" type="button">Save encrypted Open Loop</button>
+        <button id="call-after-save-constellation" class="secondary hidden" type="button">Save to Constellation</button>
+      </div>
+    </aside>
+
+    <dialog id="dm-dialog">
+      <form id="dm-form" class="dialog-form">
+        <h3>Connect with someone</h3>
+        <p class="muted">Enter their exact Orbit username. You can chat after they accept your request.</p>
+        <label>Username<input name="username" required maxlength="24" /></label>
+        <p class="status" id="dm-status"></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" data-close="dm-dialog">Cancel</button
+          ><button class="primary">Send request</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="knock-dialog" class="knock-dialog" aria-labelledby="knock-title">
+      <form id="knock-form" class="dialog-form">
+        <h3 id="knock-title">Send a Knock</h3>
+        <p class="muted tiny">
+          A short reason helps the other person decide. Knock details stay encrypted, and Focus groups them quietly.
+        </p>
+        <label
+          >Reason<textarea
+            name="reason"
+            rows="3"
+            maxlength="200"
+            required
+            placeholder="Free to talk when you have a moment?"
+          ></textarea>
+        </label>
+        <p id="knock-status" class="tiny muted" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" data-close="knock-dialog">Cancel</button
+          ><button class="primary" type="submit">Send encrypted Knock</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="requests-dialog" class="requests-dialog">
+      <div class="dialog-form">
+        <div class="requests-heading">
+          <div>
+            <h3>Connection requests</h3>
+            <p class="muted">Accept to create a private conversation.</p>
+          </div>
+          <button type="button" class="icon-button" data-close="requests-dialog" aria-label="Close">×</button>
+        </div>
+        <h4>Received</h4>
+        <div id="incoming-request-list" class="request-list"><p class="tiny muted">Loading…</p></div>
+        <h4>Sent</h4>
+        <div id="outgoing-request-list" class="request-list"><p class="tiny muted">Loading…</p></div>
+        <div class="dialog-actions">
+          <button type="button" class="primary" data-close="requests-dialog">Done</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="group-dialog">
+      <form id="group-form" class="dialog-form">
+        <h3>Create a group</h3>
+        <label>Group name<input name="title" required maxlength="60" /></label>
+        <label
+          >Members <span class="muted tiny">(select one or more)</span
+          ><select name="members" id="group-members" multiple size="6"></select
+        ></label>
+        <p class="tiny muted">You will be added automatically.</p>
+        <p class="status" id="group-status"></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" data-close="group-dialog">Cancel</button
+          ><button class="primary">Create group</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="group-management-dialog" aria-labelledby="group-management-title">
+      <section class="dialog-form group-management-shell">
+        <div class="requests-heading">
+          <div>
+            <h3 id="group-management-title">Group</h3>
+            <p class="muted">Roles are enforced by the server. Message content stays end-to-end encrypted.</p>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="group-management-dialog"
+            aria-label="Close group management"
+          >
+            ×
+          </button>
+        </div>
+        <label class="group-announcement-toggle"
+          ><input id="group-announcement-only" type="checkbox" /><span>Admins can post announcements only</span></label
+        >
+        <p id="group-announcement-help" class="tiny muted">
+          Member message sending is blocked in this mode, including replies, reactions, poll votes, and RSVPs.
+        </p>
+        <p id="group-management-meta" class="tiny muted"></p>
+        <section class="group-invite-tools">
+          <strong>Invite a member</strong>
+          <label class="group-announcement-toggle"
+            ><input id="group-invite-approval" type="checkbox" checked /><span>Require admin approval</span></label
+          >
+          <button id="group-create-invite" type="button" class="secondary">Create invite link</button>
+          <div id="group-invite-link-row" class="group-invite-link-row hidden">
+            <input id="group-invite-link" type="text" readonly aria-label="Group invite link" /><button
+              id="group-copy-invite"
+              type="button"
+              class="secondary"
+            >
+              Copy
+            </button>
+          </div>
+          <p id="group-invite-status" class="tiny muted" role="status" aria-live="polite"></p>
+        </section>
+        <section class="group-pending-invites">
+          <strong>Join requests</strong>
+          <div
+            id="group-pending-invites"
+            class="group-management-members"
+            role="list"
+            aria-label="Pending group join requests"
+          >
+            <p class="tiny muted">No pending requests.</p>
+          </div>
+        </section>
+        <div id="group-management-members" class="group-management-members" role="list" aria-label="Group members">
+          <p class="tiny muted">Loading members…</p>
+        </div>
+        <p id="group-management-status" class="tiny muted" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="group-management-leave" type="button" class="secondary">Leave group</button
+          ><button type="button" class="primary" data-close="group-management-dialog">Done</button>
+        </div>
+      </section>
+    </dialog>
+
+    <dialog id="message-search-dialog" class="message-search-dialog" aria-labelledby="message-search-title">
+      <section class="message-search-shell">
+        <header class="message-search-header">
+          <div>
+            <p class="eyebrow">ON THIS DEVICE</p>
+            <h2 id="message-search-title">Search messages</h2>
+            <p class="tiny muted">Your search stays here. The index is encrypted with your account identity key.</p>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="message-search-dialog"
+            aria-label="Close message search"
+          >
+            ×
+          </button>
+        </header>
+        <label class="message-search-query"
+          >Search text<input
+            id="message-search-query"
+            type="search"
+            autocomplete="off"
+            placeholder="Words in a message"
+            aria-label="Search message text"
+        /></label>
+        <div class="message-search-filters" role="group" aria-label="Search filters">
+          <label
+            >Conversation<select id="message-search-conversation">
+              <option value="all">All conversations</option>
+            </select></label
+          >
+          <label
+            >Person<select id="message-search-person">
+              <option value="all">Anyone</option>
+            </select></label
+          >
+          <label
+            >Ring<select id="message-search-ring">
+              <option value="all">All rings</option>
+              <option value="core">Core</option>
+              <option value="close">Close</option>
+              <option value="known">Known</option>
+              <option value="distant">Distant</option>
+            </select></label
+          >
+          <label
+            >Type<select id="message-search-type">
+              <option value="all">All types</option>
+              <option value="text">Messages</option>
+              <option value="reply">Replies</option>
+              <option value="intent">Pulse</option>
+              <option value="call">Calls</option>
+              <option value="poll">Polls</option>
+              <option value="event">Events</option>
+              <option value="decision">Decisions</option>
+              <option value="loop">Loops</option>
+              <option value="constellation">Board updates</option>
+              <option value="moon">Moons</option>
+              <option value="attachment">Files</option>
+            </select></label
+          >
+          <label
+            >Files<select id="message-search-has-file">
+              <option value="all">Any</option>
+              <option value="yes">Has a file</option>
+              <option value="no">No file</option>
+            </select></label
+          >
+          <label>After<input id="message-search-from" type="date" /></label>
+          <label>Before<input id="message-search-to" type="date" /></label>
+        </div>
+        <section class="search-warp" aria-label="Warp through indexed history">
+          <div>
+            <strong>Warp to date</strong
+            ><span id="message-search-warp-date" class="muted">Index a message to set the range.</span>
+          </div>
+          <input
+            id="message-search-warp"
+            type="range"
+            min="0"
+            max="0"
+            value="0"
+            aria-label="Choose a date in indexed message history"
+            disabled
+          />
+          <button id="message-search-warp-open" class="secondary" type="button" disabled>Open nearest message</button>
+        </section>
+        <div class="message-search-index-actions">
+          <button id="message-search-index" class="secondary" type="button">Index history on this device</button
+          ><button id="message-search-cancel-index" class="text-button hidden" type="button">Cancel indexing</button
+          ><span id="message-search-state" class="tiny muted" role="status" aria-live="polite"
+            >Unlock encryption to search messages on this device.</span
+          >
+        </div>
+        <div id="message-search-results" class="message-search-results" role="list" aria-label="Search results">
+          <p class="tiny muted">Open search to load your local index.</p>
+        </div>
+      </section>
+    </dialog>
+
+    <dialog id="loop-compose-dialog" class="loop-dialog" aria-labelledby="loop-compose-title">
+      <form id="loop-compose-form" class="dialog-form">
+        <h3 id="loop-compose-title">Create an open loop?</h3>
+        <p class="tiny muted">
+          The suggestion stays on this device until you confirm. Creating a loop sends an encrypted item to this
+          conversation.
+        </p>
+        <label>Follow-up<textarea id="loop-compose-text" rows="3" maxlength="4000" required></textarea></label>
+        <label
+          >Assign to<select id="loop-compose-assignee">
+            <option value="">Unassigned</option>
+          </select></label
+        >
+        <label
+          >Due date <span class="muted tiny">(optional)</span><input id="loop-compose-due" type="datetime-local"
+        /></label>
+        <p id="loop-compose-status" class="tiny muted" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="loop-compose-cancel" class="secondary" type="button">Cancel</button>
+          <button id="loop-compose-submit" class="primary" type="submit">Create loop</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="decision-log-dialog" class="decision-log-dialog" aria-labelledby="decision-log-title">
+      <section class="decision-log-shell">
+        <header class="message-search-header">
+          <div>
+            <p class="eyebrow">GROUP TIMELINE</p>
+            <h2 id="decision-log-title">Decision log</h2>
+            <p class="tiny muted">Decisions are encrypted conversation messages.</p>
+          </div>
+          <button type="button" class="icon-button" data-close="decision-log-dialog" aria-label="Close decision log">
+            ×
+          </button>
+        </header>
+        <p id="decision-log-state" class="tiny muted" role="status" aria-live="polite"></p>
+        <div id="decision-log-list" class="decision-log-list" role="list" aria-label="Group decisions"></div>
+        <div class="dialog-actions">
+          <button id="decision-log-cancel-index" class="text-button hidden" type="button">Stop indexing</button>
+          <button id="decision-log-index" class="secondary" type="button">Index full group history</button>
+          <button type="button" class="primary" data-close="decision-log-dialog">Done</button>
+        </div>
+      </section>
+    </dialog>
+
+    <dialog
+      id="constellation-dialog"
+      class="decision-log-dialog constellation-dialog"
+      aria-labelledby="constellation-title"
+    >
+      <section class="decision-log-shell">
+        <header class="message-search-header">
+          <div>
+            <p class="eyebrow">SHARED GROUP BOARD</p>
+            <h2 id="constellation-title">Constellation</h2>
+            <p class="tiny muted">
+              Pin messages, decisions, loops and events. Re-pin older items after someone joins so they can open them.
+            </p>
+          </div>
+          <button type="button" class="icon-button" data-close="constellation-dialog" aria-label="Close Constellation">
+            ×
+          </button>
+        </header>
+        <p id="constellation-status" class="tiny muted" role="status" aria-live="polite"></p>
+        <div id="constellation-list" class="decision-log-list" role="list" aria-label="Pinned group items"></div>
+        <div class="dialog-actions">
+          <button id="constellation-cancel-index" class="text-button hidden" type="button">Stop indexing</button>
+          <button id="constellation-index" class="secondary" type="button">Index older history</button>
+          <button type="button" class="primary" data-close="constellation-dialog">Done</button>
+        </div>
+      </section>
+    </dialog>
+
+    <dialog id="poll-create-dialog" class="collaboration-dialog" aria-labelledby="poll-create-title">
+      <form id="poll-create-form" class="dialog-form">
+        <h3 id="poll-create-title">Create a poll</h3>
+        <p class="tiny muted">Poll details and votes are end-to-end encrypted.</p>
+        <label>Question<textarea id="poll-create-question" rows="2" maxlength="280" required></textarea></label>
+        <label>Option 1<input class="poll-create-option" maxlength="100" required /></label>
+        <label>Option 2<input class="poll-create-option" maxlength="100" required /></label>
+        <label
+          >Option 3 <span class="muted tiny">(optional)</span><input class="poll-create-option" maxlength="100"
+        /></label>
+        <label
+          >Option 4 <span class="muted tiny">(optional)</span><input class="poll-create-option" maxlength="100"
+        /></label>
+        <label
+          >Close at <span class="muted tiny">(optional, your local time)</span
+          ><input id="poll-create-closes" type="datetime-local"
+        /></label>
+        <label class="collaboration-check"
+          ><input id="poll-create-multiple" type="checkbox" /> Allow multiple choices</label
+        >
+        <p id="poll-create-status" class="tiny muted" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="secondary" type="button" data-close="poll-create-dialog">Cancel</button>
+          <button id="poll-create-submit" class="primary" type="submit">Send poll</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="event-create-dialog" class="collaboration-dialog" aria-labelledby="event-create-title">
+      <form id="event-create-form" class="dialog-form">
+        <h3 id="event-create-title">Create an event</h3>
+        <p class="tiny muted">The event time is converted to UTC and shown in each member's local time zone.</p>
+        <label>Event name<input id="event-create-name" maxlength="120" required /></label>
+        <label
+          >Description <span class="muted tiny">(optional)</span
+          ><textarea id="event-create-description" rows="3" maxlength="2000"></textarea>
+        </label>
+        <label>Starts at<input id="event-create-start" type="datetime-local" required /></label>
+        <p id="event-create-zone" class="tiny muted"></p>
+        <p id="event-create-status" class="tiny muted" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="secondary" type="button" data-close="event-create-dialog">Cancel</button>
+          <button id="event-create-submit" class="primary" type="submit">Send event</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="moon-thread-dialog" class="collaboration-dialog moon-thread-dialog" aria-labelledby="moon-thread-title">
+      <section class="dialog-form moon-thread-shell">
+        <header class="message-search-header">
+          <div>
+            <p class="eyebrow">SIDE THREAD</p>
+            <h2 id="moon-thread-title">Start a Moon</h2>
+            <p class="tiny muted">A quiet branch attached to one message. Replies stay out of the main chat.</p>
+          </div>
+          <button type="button" class="icon-button" data-close="moon-thread-dialog" aria-label="Close Moon">×</button>
+        </header>
+        <blockquote id="moon-thread-context" class="moon-thread-context"></blockquote>
+        <form id="moon-create-form" class="moon-create-form">
+          <label
+            >Name this Moon<input id="moon-create-name" maxlength="80" required placeholder="A short side topic"
+          /></label>
+          <div class="dialog-actions">
+            <button type="button" class="secondary" data-close="moon-thread-dialog">Cancel</button
+            ><button class="primary" type="submit">Create Moon</button>
+          </div>
+        </form>
+        <div id="moon-thread-list" class="moon-thread-list hidden" role="list" aria-label="Moon replies"></div>
+        <form id="moon-reply-form" class="moon-reply-form hidden">
+          <label for="moon-reply-text">Add a reply</label>
+          <textarea id="moon-reply-text" rows="2" maxlength="4000" required></textarea>
+          <p id="moon-thread-status" class="tiny muted" role="status" aria-live="polite"></p>
+          <div class="dialog-actions">
+            <button type="button" class="secondary" data-close="moon-thread-dialog">Done</button
+            ><button class="primary" type="submit">Send reply</button>
+          </div>
+        </form>
+        <button id="moon-promote-open" type="button" class="secondary hidden">Promote to a group</button>
+        <form id="moon-promote-form" class="moon-promote-form hidden">
+          <label>New group name<input id="moon-promote-name" maxlength="60" required /></label>
+          <label
+            >Include connected members<select
+              id="moon-promote-members"
+              multiple
+              size="5"
+              aria-describedby="moon-promote-help"
+            ></select
+          ></label>
+          <p id="moon-promote-help" class="tiny muted">
+            The new group gets an encrypted copy of the Moon context and replies. The original Moon stays in this group.
+          </p>
+          <p id="moon-promote-status" class="tiny muted" role="status" aria-live="polite"></p>
+          <div class="dialog-actions">
+            <button id="moon-promote-cancel" type="button" class="secondary">Cancel</button
+            ><button id="moon-promote-submit" type="submit" class="primary">Create group</button>
+          </div>
+        </form>
+      </section>
+    </dialog>
+
+    <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+      <div class="settings-shell">
+        <header class="settings-header">
+          <div>
+            <p class="eyebrow">YOUR ORBIT</p>
+            <h2 id="settings-title">Settings</h2>
+            <p class="tiny muted">Personalise your space and control what others can see.</p>
+          </div>
+          <button
+            class="icon-button settings-close"
+            type="button"
+            data-close="settings-dialog"
+            aria-label="Close settings"
+          >
+            ×
+          </button>
+        </header>
+        <div class="settings-layout">
+          <nav
+            id="settings-nav"
+            class="settings-nav"
+            role="tablist"
+            aria-label="Settings sections"
+            aria-orientation="vertical"
+          >
+            <button
+              id="settings-tab-personalization"
+              type="button"
+              class="settings-tab active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="settings-panel-personalization"
+              tabindex="0"
+              data-settings-tab="personalization"
+            >
+              <span aria-hidden="true">◐</span> Personalization
+            </button>
+            <button
+              id="settings-tab-privacy"
+              type="button"
+              class="settings-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="settings-panel-privacy"
+              tabindex="-1"
+              data-settings-tab="privacy"
+            >
+              <span aria-hidden="true">◈</span> Privacy
+            </button>
+            <button
+              id="settings-tab-attention"
+              type="button"
+              class="settings-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="settings-panel-attention"
+              tabindex="-1"
+              data-settings-tab="attention"
+            >
+              <span aria-hidden="true">◎</span> Orbit Rings
+            </button>
+            <button
+              id="settings-tab-trust"
+              type="button"
+              class="settings-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="settings-panel-trust"
+              tabindex="-1"
+              data-settings-tab="trust"
+            >
+              <span aria-hidden="true">⌑</span> Trust
+            </button>
+            <button
+              id="settings-tab-audio"
+              type="button"
+              class="settings-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="settings-panel-audio"
+              tabindex="-1"
+              data-settings-tab="audio"
+            >
+              <span aria-hidden="true">♫</span> Voice & audio
+            </button>
+          </nav>
+          <div class="settings-panels">
+            <section
+              id="settings-panel-personalization"
+              class="settings-panel"
+              role="tabpanel"
+              aria-labelledby="settings-tab-personalization"
+              tabindex="0"
+              data-settings-panel="personalization"
+            >
+              <h3>Make Orbit yours</h3>
+              <p class="muted tiny">
+                Appearance is saved on this device and does not change how other people see their Orbit.
+              </p>
+              <label
+                >Colour theme
+                <select id="setting-theme">
+                  <option value="midnight">Midnight Liquid</option>
+                  <option value="arctic">Arctic Glass</option>
+                  <option value="aurora">Aurora</option>
+                  <option value="lavender">Lavender Dream</option>
+                  <option value="rose">Rose Quartz</option>
+                  <option value="obsidian">Obsidian</option>
+                  <option value="solar">Solar</option>
+                  <option value="sage">Sage Garden</option>
+                  <option value="ember">Ember Glow</option>
+                  <option value="tidepool">Tidepool</option>
+                  <option value="dawn">Dawn</option>
+                </select>
+              </label>
+              <label class="color-setting"
+                >Accent colour <input id="setting-accent" type="color" value="#9eafc9"
+              /></label>
+              <label
+                >Glass opacity <output id="opacity-value" for="setting-opacity">90%</output>
+                <input id="setting-opacity" type="range" min="55" max="100" value="90" />
+              </label>
+              <label
+                >Glass blur <output id="blur-value" for="setting-blur">18 px</output>
+                <input id="setting-blur" type="range" min="6" max="28" value="18" />
+              </label>
+              <label
+                >Ambient glow <output id="glow-value" for="setting-glow">65%</output>
+                <input id="setting-glow" type="range" min="0" max="100" value="65" />
+              </label>
+              <label
+                >Motion
+                <select id="setting-motion">
+                  <option value="system">System preference</option>
+                  <option value="subtle">Subtle</option>
+                  <option value="off">Off</option>
+                </select>
+              </label>
+              <div class="wallpaper-setting">
+                <div>
+                  <strong>Background image</strong>
+                  <p class="tiny muted">Choose an image stored locally in this browser. It is not uploaded to Orbit.</p>
+                </div>
+                <label class="secondary file-choice"
+                  >Choose image<input
+                    id="wallpaper-input"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    hidden
+                /></label>
+                <button id="remove-wallpaper" class="text-button" type="button">Remove image</button>
+              </div>
+              <details class="quiet-settings">
+                <summary>Per-chat colour and background</summary>
+                <p class="tiny muted">
+                  These small accents are saved only in this browser. Your contact will not see them.
+                </p>
+                <div id="chat-style-controls" class="comfort-controls">
+                  <label
+                    >Current chat accent
+                    <select id="setting-chat-accent">
+                      <option value="default">Use app theme</option>
+                      <option value="rose">Rose</option>
+                      <option value="lavender">Lavender</option>
+                      <option value="sage">Sage</option>
+                      <option value="tide">Tide</option>
+                      <option value="amber">Amber</option>
+                    </select>
+                  </label>
+                  <label
+                    >Current chat background
+                    <select id="setting-chat-wallpaper">
+                      <option value="none">None</option>
+                      <option value="orbit">Soft orbit</option>
+                      <option value="grid">Fine grid</option>
+                    </select>
+                  </label>
+                </div>
+                <p id="chat-style-save-status" class="tiny muted" role="status">
+                  Open a chat to personalize it.
+                </p>
+              </details>
+              <details class="quiet-settings">
+                <summary>Reading and input</summary>
+                <p class="tiny muted">Saved on this device. Message suggestions are previewed and never sent automatically.</p>
+                <div class="comfort-controls">
+                  <label
+                    >Message text size <output id="font-scale-value" for="setting-font-scale">100%</output>
+                    <input id="setting-font-scale" type="range" min="100" max="145" step="5" value="100" />
+                  </label>
+                  <label
+                    >Reading spacing
+                    <select id="setting-reading-style">
+                      <option value="standard">Standard</option>
+                      <option value="open">Open spacing</option>
+                    </select>
+                  </label>
+                  <label
+                    >App direction
+                    <select id="setting-direction">
+                      <option value="auto">Automatic</option>
+                      <option value="ltr">Left to right</option>
+                      <option value="rtl">Right to left</option>
+                    </select>
+                  </label>
+                  <label
+                    >Hindi phonetic suggestions
+                    <select id="setting-transliteration">
+                      <option value="off">Off</option>
+                      <option value="hi">Hindi</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="tiny muted">Open spacing uses a system sans-serif and wider line spacing; no external font is downloaded.</p>
+              </details>
+              <details class="quiet-settings">
+                <summary>Attention cues</summary>
+                <p class="tiny muted">Optional soft sound and ring-specific vibration for messages while Orbit is open.</p>
+                <div class="comfort-controls">
+                  <label
+                    >Message sound
+                    <select id="setting-sound">
+                      <option value="off">Off</option>
+                      <option value="soft">Soft chime</option>
+                    </select>
+                  </label>
+                  <label class="privacy-toggle"
+                    ><input id="setting-haptics-enabled" type="checkbox" /> Enable vibration where supported</label
+                  >
+                </div>
+                <div class="comfort-ring-grid" role="group" aria-label="Vibration pattern by Orbit Ring">
+                  <label>Core<select id="haptic-core"><option value="soft">Soft</option><option value="double">Double</option><option value="off">Off</option></select></label>
+                  <label>Close<select id="haptic-close"><option value="soft">Soft</option><option value="double">Double</option><option value="off">Off</option></select></label>
+                  <label>Known<select id="haptic-known"><option value="soft">Soft</option><option value="double">Double</option><option value="off">Off</option></select></label>
+                  <label>Distant<select id="haptic-distant"><option value="off">Off</option><option value="soft">Soft</option><option value="double">Double</option></select></label>
+                </div>
+                <button id="preview-attention-cue" class="secondary" type="button">Preview selected cues</button>
+                <p id="comfort-save-status" class="tiny muted" role="status">Sound and vibration are off.</p>
+              </details>
+              <button id="reset-appearance" class="text-button reset-appearance" type="button">Reset appearance</button>
+            </section>
+            <section
+              id="settings-panel-privacy"
+              class="settings-panel hidden"
+              role="tabpanel"
+              aria-labelledby="settings-tab-privacy"
+              tabindex="0"
+              hidden
+              data-settings-panel="privacy"
+            >
+              <h3>Privacy controls</h3>
+              <p class="muted tiny">Choose which presence signals other Orbit users can see.</p>
+              <label
+                >Who can see when I'm online?
+                <select id="setting-online-visibility">
+                  <option value="everyone">Everyone on Orbit</option>
+                  <option value="conversations">People I'm connected with</option>
+                  <option value="nobody">Nobody</option>
+                </select>
+              </label>
+              <label
+                >Who can see when I'm typing?
+                <select id="setting-typing-visibility">
+                  <option value="everyone">People in the conversation</option>
+                  <option value="nobody">Nobody</option>
+                </select>
+              </label>
+              <label class="privacy-toggle"
+                ><input id="setting-receipts" type="checkbox" /> Send delivery and read receipts</label
+              >
+              <p class="tiny muted">
+                Receipts are off by default and stored only in encrypted message events. Orbit Rings can further
+                suppress them for selected contacts.
+              </p>
+              <p id="privacy-save-status" class="tiny muted" role="status">Privacy changes are saved automatically.</p>
+            </section>
+            <section
+              id="settings-panel-attention"
+              class="settings-panel hidden"
+              role="tabpanel"
+              aria-labelledby="settings-tab-attention"
+              tabindex="0"
+              hidden
+              data-settings-panel="attention"
+            >
+              <h3>Orbit Rings</h3>
+              <p class="muted tiny">
+                Place people where you want them. These labels and rules are private to your account and sync as an
+                encrypted settings blob.
+              </p>
+              <p id="attention-settings-status" class="tiny muted" role="status">
+                Unlock encryption to load your private Orbit settings.
+              </p>
+              <h4 class="attention-section-title">People</h4>
+              <div id="attention-contact-list" class="attention-contact-list"></div>
+              <h4 class="attention-section-title">Ring rules</h4>
+              <div id="attention-rule-list" class="attention-rule-list"></div>
+              <p class="tiny muted">
+                Read receipts also need the device-wide Privacy switch. Expiry hides encrypted text on each device;
+                ciphertext already stored on the server may remain.
+              </p>
+              <div class="settings-note attention-focus-card">
+                <label class="privacy-toggle"><input id="attention-focus-setting" type="checkbox" /> Focus mode</label>
+                <p class="tiny muted">
+                  Pause non-Core message alerts and calls. Core can break through. Other messages remain available and
+                  are grouped quietly.
+                </p>
+              </div>
+              <div class="settings-note attention-digest-card">
+                <label class="privacy-toggle"
+                  ><input id="attention-digest-setting" type="checkbox" checked /> Twice-daily digest</label
+                >
+                <p class="tiny muted">
+                  A local service-worker queue is released by generic push ticks about every 12 hours. Delivery depends
+                  on the browser and push service.
+                </p>
+              </div>
+              <div class="settings-note attention-drift-card">
+                <label class="privacy-toggle"
+                  ><input id="attention-drift-setting" type="checkbox" /> Drift reminders</label
+                >
+                <div class="attention-drift-days">
+                  <label for="attention-drift-days">After</label
+                  ><select id="attention-drift-days">
+                    <option value="1">1 day</option>
+                    <option value="3">3 days</option>
+                    <option value="7">7 days</option>
+                    <option value="14">14 days</option>
+                    <option value="30">30 days</option></select
+                  ><span>without a message</span>
+                </div>
+                <p class="tiny muted">Reminders stay in this browser. Orbit never sends a ping until you choose to.</p>
+              </div>
+              <div class="settings-note attention-push-card">
+                <strong>Web Push on this device</strong>
+                <p id="attention-push-status" class="tiny muted" role="status">Checking browser support…</p>
+                <button id="attention-push-toggle" class="secondary" type="button">Enable notifications</button>
+                <p class="tiny muted">
+                  Notifications say only “New message waiting.” The push service receives encrypted routing metadata,
+                  never message text or ring labels.
+                </p>
+              </div>
+            </section>
+            <section
+              id="settings-panel-trust"
+              class="settings-panel hidden"
+              role="tabpanel"
+              aria-labelledby="settings-tab-trust"
+              tabindex="0"
+              hidden
+              data-settings-panel="trust"
+            >
+              <h3>Trust & data</h3>
+              <p class="muted tiny">Keep this device private and see the metadata this Orbit server can observe.</p>
+              <div class="settings-note trust-lock-card">
+                <strong>App lock</strong>
+                <p class="tiny muted">
+                  Locking clears local encryption keys and decrypted views. It does not sign you out.
+                </p>
+                <label
+                  >Lock after inactivity
+                  <select id="setting-auto-lock">
+                    <option value="1">1 minute</option>
+                    <option value="5">5 minutes</option>
+                    <option value="15">15 minutes</option>
+                    <option value="0">Never automatically</option>
+                  </select>
+                </label>
+                <p class="tiny muted">The timeout is stored on this device. Orbit does not receive it.</p>
+                <button id="lock-app-now" class="secondary" type="button">Lock Orbit now</button>
+                <button id="unlock-app" class="secondary hidden" type="button">Unlock Orbit</button>
+                <span id="app-lock-status" class="tiny muted" role="status"></span>
+              </div>
+              <div class="settings-note recovery-key-card">
+                <strong>Recovery Key</strong>
+                <p id="recovery-key-status" class="tiny muted">Checking recovery status…</p>
+                <p class="tiny muted">
+                  A 24-word key can restore your encrypted identity and reset your password on a new browser. Orbit
+                  never receives the words.
+                </p>
+                <button id="setup-recovery-key" class="secondary" type="button">Create Recovery Key</button>
+              </div>
+              <div class="settings-note social-recovery-card">
+                <strong>Contact recovery · 2 of 3</strong>
+                <p id="social-recovery-status" class="tiny muted" role="status">
+                  Set up a Recovery Key first. Contact shares are optional.
+                </p>
+                <p class="tiny muted">
+                  Make three separate shares and send each through an encrypted direct chat. Any two contacts can help
+                  restore access; one share alone is not enough.
+                </p>
+                <button id="setup-social-recovery" class="secondary" type="button" disabled>
+                  Create contact shares
+                </button>
+              </div>
+              <div class="settings-note passkey-card">
+                <strong>Passkeys</strong>
+                <p id="passkey-status" class="tiny muted">Passkeys are not configured on this device.</p>
+                <button id="add-passkey" class="secondary" type="button">Add a passkey</button>
+                <div id="passkey-list" class="privacy-report-list"></div>
+              </div>
+              <div class="settings-note device-card">
+                <strong>Devices</strong>
+                <p class="tiny muted">
+                  Link another device without sending your private keys to Orbit. Signing out a device cannot erase keys
+                  it has already copied.
+                </p>
+                <button id="start-device-link" class="secondary" type="button">Link a device</button>
+                <div id="device-list" class="privacy-report-list"></div>
+              </div>
+              <div class="privacy-dashboard-heading">
+                <div>
+                  <strong>What this server can see</strong>
+                  <p class="tiny muted">
+                    Counts, sizes, membership and timestamps. Message and file contents are excluded.
+                  </p>
+                </div>
+                <button id="refresh-privacy-dashboard" class="secondary tiny" type="button">Refresh</button>
+              </div>
+              <p id="privacy-dashboard-state" class="tiny muted" role="status">Open Trust to load your report.</p>
+              <div id="privacy-dashboard" class="privacy-dashboard"></div>
+              <div class="settings-note privacy-dashboard-note">
+                <strong>What it cannot see from encrypted messages</strong>
+                <p class="tiny muted">
+                  Message text, replies, reactions, edits, receipt state, encrypted attachment names and file contents,
+                  local safety-number choices, and your unlock secret.
+                </p>
+              </div>
+            </section>
+            <section
+              id="settings-panel-audio"
+              class="settings-panel hidden"
+              role="tabpanel"
+              aria-labelledby="settings-tab-audio"
+              tabindex="0"
+              hidden
+              data-settings-panel="audio"
+            >
+              <h3>Voice messages</h3>
+              <p class="muted tiny">Record and send a voice message directly from the chat composer.</p>
+              <div class="settings-note">
+                <strong>Microphone permission</strong>
+                <p class="tiny muted">
+                  Your browser will ask for microphone access the first time you record. Orbit records only when you
+                  press the microphone button.
+                </p>
+              </div>
+              <div class="settings-note">
+                <strong>Recording format</strong>
+                <p class="tiny muted">
+                  The browser chooses a supported audio format. Voice notes are sent through the encrypted attachment
+                  pipeline and use the same chunked transfer limits as other files.
+                </p>
+              </div>
+              <p class="tiny muted">
+                Voice notes are encrypted in your browser with the conversation key before upload, like every other
+                attachment.
+              </p>
+            </section>
+          </div>
+        </div>
+        <footer class="settings-footer">
+          <span id="appearance-save-status" class="tiny muted" role="status">Appearance is saved on this device.</span
+          ><button type="button" class="primary" data-close="settings-dialog">Done</button>
+        </footer>
+      </div>
+    </dialog>
+    <dialog id="safety-number-dialog" class="safety-number-dialog">
+      <div class="safety-number-shell">
+        <header class="requests-heading">
+          <div>
+            <p class="eyebrow">IDENTITY CHECK</p>
+            <h3>Compare safety numbers</h3>
+            <p class="tiny muted">Compare these codes with each person through a trusted independent channel.</p>
+          </div>
+          <button type="button" class="icon-button" data-close="safety-number-dialog" aria-label="Close safety numbers">
+            ×
+          </button>
+        </header>
+        <p id="safety-number-status" class="tiny muted" role="status">Loading conversation identities…</p>
+        <div id="safety-number-list" class="safety-number-list"></div>
+        <p class="tiny muted">
+          A verified mark applies only to the exact keys shown here. A key change clears that mark. This comparison does
+          not prove a real-world identity.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" data-close="safety-number-dialog">Done</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="recovery-setup-dialog" class="recovery-dialog">
+      <div class="recovery-shell">
+        <header class="requests-heading">
+          <div>
+            <p class="eyebrow">ACCOUNT RECOVERY</p>
+            <h3>Save your Recovery Key</h3>
+            <p class="tiny muted">
+              This is the only way to regain access if you forget your password. It is shown once and never uploaded.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="recovery-setup-dialog"
+            aria-label="Close Recovery Key setup"
+          >
+            ×
+          </button>
+        </header>
+        <div id="recovery-setup-words" class="recovery-words-grid"></div>
+        <p id="recovery-setup-status" class="tiny muted" role="status">
+          Write these words down and store them somewhere private and offline.
+        </p>
+        <button id="recovery-confirm-continue" class="primary full" type="button">I saved the key</button>
+        <div id="recovery-confirm-fields" class="recovery-confirm-fields hidden"></div>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" data-close="recovery-setup-dialog">Cancel</button
+          ><button id="recovery-confirm-submit" class="primary hidden" type="button">Confirm and save</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="recovery-reset-dialog" class="recovery-dialog">
+      <form id="recovery-reset-form" class="recovery-shell" novalidate>
+        <header class="requests-heading">
+          <div>
+            <p class="eyebrow">ACCOUNT RECOVERY</p>
+            <h3>Restore with Recovery Key</h3>
+            <p class="tiny muted">
+              Your 24 words unlock your account keys locally. They are never sent to this server.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="recovery-reset-dialog"
+            aria-label="Close account recovery"
+          >
+            ×
+          </button>
+        </header>
+        <label>Username<input name="username" autocomplete="username" minlength="3" maxlength="20" required /></label>
+        <label
+          >24 words or two contact share codes<textarea
+            name="mnemonic"
+            rows="5"
+            autocomplete="off"
+            spellcheck="false"
+            required
+            aria-describedby="recovery-share-help"
+          ></textarea>
+        </label>
+        <p id="recovery-share-help" class="tiny muted">
+          For contact recovery, paste two lines beginning with “orbit-share-v1:”. Ask two trusted contacts for their
+          separate codes.
+        </p>
+        <label
+          >New password<input
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="12"
+            maxlength="128"
+            required
+        /></label>
+        <label
+          >Confirm new password<input
+            name="passwordConfirm"
+            type="password"
+            autocomplete="new-password"
+            minlength="12"
+            maxlength="128"
+            required
+        /></label>
+        <p id="recovery-reset-status" class="status" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" data-close="recovery-reset-dialog">Cancel</button
+          ><button id="recovery-reset-submit" class="primary" type="submit">Restore account</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="social-recovery-dialog" class="recovery-dialog">
+      <form id="social-recovery-form" class="recovery-shell" novalidate>
+        <header class="requests-heading">
+          <div>
+            <p class="eyebrow">CONTACT RECOVERY</p>
+            <h3>Create 2-of-3 shares</h3>
+            <p class="tiny muted">
+              Enter your Recovery Key and choose three different people with encrypted direct chats.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="social-recovery-dialog"
+            aria-label="Close contact recovery setup"
+          >
+            ×
+          </button>
+        </header>
+        <label
+          >24-word Recovery Key<textarea
+            name="phrase"
+            rows="4"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          ></textarea>
+        </label>
+        <label>Contact 1<select name="conversation1" required></select></label>
+        <label>Contact 2<select name="conversation2" required></select></label>
+        <label>Contact 3<select name="conversation3" required></select></label>
+        <p class="settings-note tiny muted">
+          Each person receives one encrypted message containing one share. Anyone who gets two shares can reset your
+          password and unlock your history. Orbit does not store the plaintext shares.
+        </p>
+        <p id="social-recovery-form-status" class="status" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" data-close="social-recovery-dialog">Cancel</button
+          ><button id="social-recovery-submit" class="primary" type="submit">Split and send shares</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="device-link-dialog" class="device-link-dialog">
+      <div class="recovery-shell">
+        <header class="requests-heading">
+          <div>
+            <p class="eyebrow">DEVICES</p>
+            <h3>Link another device</h3>
+            <p class="tiny muted">
+              Scan this QR code with the new device. Compare the pairing number on both screens before approving.
+            </p>
+          </div>
+          <button type="button" class="icon-button" data-close="device-link-dialog" aria-label="Close device linking">
+            ×
+          </button>
+        </header>
+        <canvas
+          id="device-link-qr"
+          class="device-link-qr"
+          width="240"
+          height="240"
+          aria-label="One-time device link QR code"
+        ></canvas>
+        <div id="device-link-code" class="device-link-code" aria-live="polite"></div>
+        <p id="device-link-status" class="tiny muted" role="status">Creating a private link…</p>
+        <div id="device-link-request" class="hidden">
+          <strong id="device-link-request-label">New device requested access</strong>
+          <p id="device-link-compare-code" class="device-link-compare-code"></p>
+          <button id="approve-device-link" class="primary" type="button">Approve and transfer keys</button>
+        </div>
+        <button id="cancel-device-link" class="secondary" type="button">Cancel link</button>
+      </div>
+    </dialog>
+    <dialog id="device-link-claim-dialog" class="device-link-dialog">
+      <div class="recovery-shell">
+        <header class="requests-heading">
+          <div>
+            <p class="eyebrow">DEVICES</p>
+            <h3>Link this browser</h3>
+            <p class="tiny muted">Only continue while you can see your other trusted Orbit device.</p>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="device-link-claim-dialog"
+            aria-label="Close device link request"
+          >
+            ×
+          </button>
+        </header>
+        <p id="device-link-claim-status" class="tiny muted" role="status">The one-time request is ready.</p>
+        <p id="device-link-claim-code" class="device-link-compare-code"></p>
+        <button id="claim-device-link" class="primary full" type="button">Request link</button>
+        <p class="tiny muted">Do not approve if the pairing number differs between the two screens.</p>
+      </div>
+    </dialog>
+    <dialog id="passkey-reauth-dialog" class="dialog-form">
+      <form id="passkey-reauth-form" novalidate>
+        <h3 id="passkey-reauth-title">Add a passkey</h3>
+        <p id="passkey-reauth-description" class="tiny muted">
+          Confirm your account password, then follow the browser's passkey prompt. Orbit stores only the credential
+          public key and counter.
+        </p>
+        <label
+          >Password<input name="password" type="password" autocomplete="current-password" required maxlength="128"
+        /></label>
+        <label id="passkey-label-field"
+          >Passkey name<input name="label" autocomplete="off" maxlength="48" value="This device"
+        /></label>
+        <p id="passkey-reauth-status" class="status" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" data-close="passkey-reauth-dialog">Cancel</button
+          ><button id="passkey-reauth-submit" class="primary" type="submit">Continue</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="image-viewer" class="image-viewer">
+      <div class="image-viewer-toolbar">
+        <span id="image-viewer-caption">Shared image</span
+        ><button id="image-viewer-close" type="button" aria-label="Close image viewer">×</button>
+      </div>
+      <img id="image-viewer-image" alt="Shared image" />
+    </dialog>
+    <dialog id="message-edit-dialog" class="dialog-form" aria-labelledby="message-edit-title">
+      <form id="message-edit-form" method="dialog">
+        <h3 id="message-edit-title">Edit message</h3>
+        <label>Message<textarea id="message-edit-input" rows="5" maxlength="4000" required></textarea></label>
+        <p id="message-edit-status" class="tiny muted" role="status"></p>
+        <div class="dialog-actions">
+          <button id="message-edit-cancel" type="button" class="secondary">Cancel</button
+          ><button id="message-edit-submit" class="primary" type="submit">Save edit</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="message-reaction-dialog" class="dialog-form reaction-dialog" aria-labelledby="message-reaction-title">
+      <form id="message-reaction-form" method="dialog">
+        <h3 id="message-reaction-title">React to message</h3>
+        <p class="tiny muted">Choose a reaction. Select yours again to remove it.</p>
+        <div class="reaction-options" role="group" aria-label="Quick reactions">
+          <button type="button" data-reaction="❤️" aria-label="React with heart">❤️</button>
+          <button type="button" data-reaction="👍" aria-label="React with thumbs up">👍</button>
+          <button type="button" data-reaction="😂" aria-label="React with laughter">😂</button>
+          <button type="button" data-reaction="😮" aria-label="React with surprise">😮</button>
+          <button type="button" data-reaction="😢" aria-label="React with sadness">😢</button>
+          <button type="button" data-reaction="🙏" aria-label="React with thanks">🙏</button>
+          <button type="button" data-reaction="🔥" aria-label="React with fire">🔥</button>
+          <button type="button" data-reaction="✨" aria-label="React with sparkle">✨</button>
+        </div>
+        <label for="message-reaction-input">Custom emoji</label>
+        <div class="reaction-custom-row">
+          <input
+            id="message-reaction-input"
+            type="text"
+            maxlength="32"
+            autocomplete="off"
+            aria-describedby="message-reaction-status"
+            placeholder="Type or paste an emoji"
+          />
+          <button id="message-reaction-submit" class="primary" type="submit">Add</button>
+        </div>
+        <p id="message-reaction-status" class="tiny muted" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="message-reaction-remove" type="button" class="secondary hidden">Remove reaction</button
+          ><button id="message-reaction-cancel" type="button" class="secondary">Close</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="e2ee-unlock-dialog" class="dialog-form">
+      <form id="e2ee-unlock-form" method="dialog" novalidate>
+        <h3>Unlock end-to-end encryption</h3>
+        <p class="muted tiny">
+          Your encryption keys stay on your device. Signing in unlocks them in memory; this dialog appears only after a
+          page refresh or if you chose “Not now”. The password is never sent anywhere by this step.
+        </p>
+        <label
+          >Password<input name="password" type="password" autocomplete="current-password" required maxlength="128"
+        /></label>
+        <p class="status" id="e2ee-unlock-status"></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" id="e2ee-unlock-skip">Not now</button>
+          <button class="primary" type="submit">Unlock</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/orbit-crypto-core.js"></script>
+    <script src="/orbit-call-core.js"></script>
+    <script src="/orbit-recovery-words.js"></script>
+    <script src="/orbit-social-recovery.js"></script>
+    <script src="/qrcode.js"></script>
+    <script src="/orbit-e2ee.js"></script>
+    <script src="/orbit-call-media.js"></script>
+    <script src="/livekit-client.js"></script>
+    <script src="/orbit-message-core.js"></script>
+    <script src="/orbit-attention-core.js"></script>
+    <script src="/orbit-delight-core.js"></script>
+    <script src="/orbit-collaboration-core.js"></script>
+    <script src="/orbit-constellation-core.js"></script>
+    <script src="/orbit-local-search.js"></script>
+    <script src="/orbit-trust-core.js"></script>
+    <script src="/attachment-transfer.js"></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Syntax checks
+        run: npm run check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check (new files)
+        run: npm run format:check
+
+      - name: Crypto, attachment and security tests
+        run: npm test
+
+      - name: Self-contained socket smoke test
+        run: npm run smoke
+
+      - name: Confirm no runtime data or secrets are tracked
+        run: |
+          if git ls-files | grep -E '(^|/)(data|private-uploads|backups)/|(^|/)\.env$|\.sqlite($|-)|(^|/)\.key$|(^|/)\.pem$'; then
+            echo "Tracked sensitive file detected"
+            exit 1
+          fi

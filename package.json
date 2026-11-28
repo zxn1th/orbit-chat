@@ -1,0 +1,55 @@
+{
+  "name": "orbit-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orbit Chat application (CommonJS server)",
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build:recovery-words": "esbuild scripts/recovery-words-entry.js --bundle --minify --format=iife --outfile=public/orbit-recovery-words.js",
+    "build:social-recovery": "esbuild scripts/social-recovery-entry.js --bundle --minify --format=iife --platform=browser --outfile=public/orbit-social-recovery.js",
+    "build:qrcode": "esbuild node_modules/qrcode/lib/browser.js --bundle --minify --format=iife --global-name=QRCode --outfile=public/qrcode.js",
+    "build:livekit": "esbuild scripts/livekit-entry.js --bundle --minify --platform=browser --target=es2022 --format=iife --outfile=public/livekit-client.js && node scripts/build-livekit.js",
+    "build:client-assets": "npm run build:recovery-words && npm run build:social-recovery && npm run build:qrcode && npm run build:livekit",
+    "generate:vapid": "node scripts/generate-vapid.js",
+    "check": "node --check server.js && node --check notification-delivery.js && node --check database.js && node --check session-store.js && node --check logger.js && node --check auth.js && node --check security.js && node --check admin-policy.js && node --check public/app.js && node --check public/service-worker.js && node --check public/styleguide.js && node --check public/qrcode.js && node --check public/orbit-social-recovery.js && node --check public/orbit-crypto-core.js && node --check public/orbit-call-core.js && node --check public/orbit-call-media.js && node --check public/orbit-livekit-replay-core.js && node --check public/orbit-local-search.js && node --check public/orbit-collaboration-core.js && node --check public/orbit-constellation-core.js && node --check public/orbit-e2ee.js && node --check public/orbit-message-core.js && node --check public/orbit-trust-core.js && node --check public/orbit-attention-core.js && node --check public/orbit-delight-core.js && node --check public/attachment-transfer.js && node --input-type=module --check < scripts/livekit-entry.js && node --input-type=module --check < scripts/livekit-worker-entry.js && node --check scripts/livekit-worker-replay-patch.js && node --check scripts/build-livekit.js && node --check scripts/livekit-worker-replay-test.js && node --check scripts/make-admin.js && node --check scripts/generate-vapid.js && node --check scripts/crypto-core-test.js && node --check scripts/call-core-test.js && node --check scripts/call-media-test.js && node --check scripts/message-core-test.js && node --check scripts/local-search-test.js && node --check scripts/collaboration-core-test.js && node --check scripts/constellation-core-test.js && node --check scripts/legacy-message-compat-test.js && node --check scripts/recovery-test.js && node --check scripts/theme-test.js && node --check scripts/trust-core-test.js && node --check scripts/attention-core-test.js && node --check scripts/notification-leakage-test.js && node --check scripts/service-worker-call-push-test.js && node --check scripts/delight-core-test.js && node --check scripts/performance-budget-test.js && node --check scripts/backup.js && node --check scripts/backup-cli-test.js && node --check scripts/smoke-test.js && node --check scripts/attachment-test.js && node --check scripts/security-test.js",
+    "test": "node scripts/crypto-core-test.js && node scripts/call-core-test.js && node scripts/call-media-test.js && node scripts/livekit-worker-replay-test.js && node scripts/message-core-test.js && node scripts/local-search-test.js && node scripts/collaboration-core-test.js && node scripts/constellation-core-test.js && node scripts/legacy-message-compat-test.js && node scripts/recovery-test.js && node scripts/attachment-test.js && node scripts/security-test.js && node scripts/theme-test.js && node scripts/trust-core-test.js && node scripts/attention-core-test.js && node scripts/delight-core-test.js && node scripts/performance-budget-test.js && node scripts/backup-cli-test.js && node scripts/notification-leakage-test.js && node scripts/service-worker-call-push-test.js",
+    "smoke": "node scripts/smoke-test.js",
+    "test:call:network": "SMOKE_CALL_APP_BROWSER=1 SMOKE_REQUIRE_PACKET_LOSS=1 npm run smoke",
+    "test:all": "npm run check && npm test && npm run smoke",
+    "lint": "eslint .",
+    "format:check": "prettier --check auth.js security.js logger.js admin-policy.js notification-delivery.js public/styleguide.js public/orbit-trust-core.js public/orbit-attention-core.js public/orbit-delight-core.js public/orbit-local-search.js public/orbit-collaboration-core.js public/orbit-constellation-core.js public/orbit-call-core.js public/orbit-call-media.js public/orbit-livekit-replay-core.js scripts/livekit-entry.js scripts/livekit-worker-entry.js scripts/livekit-worker-replay-patch.js scripts/build-livekit.js scripts/livekit-worker-replay-test.js scripts/generate-vapid.js scripts/security-test.js scripts/smoke-test.js scripts/theme-test.js scripts/trust-core-test.js scripts/attention-core-test.js scripts/delight-core-test.js scripts/performance-budget-test.js scripts/backup.js scripts/backup-cli-test.js scripts/notification-leakage-test.js scripts/service-worker-call-push-test.js scripts/call-core-test.js scripts/call-media-test.js scripts/message-core-test.js scripts/local-search-test.js scripts/collaboration-core-test.js scripts/constellation-core-test.js scripts/legacy-message-compat-test.js",
+    "format": "prettier --write auth.js security.js logger.js admin-policy.js notification-delivery.js public/styleguide.js public/orbit-trust-core.js public/orbit-attention-core.js public/orbit-delight-core.js public/orbit-local-search.js public/orbit-collaboration-core.js public/orbit-constellation-core.js public/orbit-call-core.js public/orbit-call-media.js public/orbit-livekit-replay-core.js scripts/livekit-entry.js scripts/livekit-worker-entry.js scripts/livekit-worker-replay-patch.js scripts/build-livekit.js scripts/livekit-worker-replay-test.js scripts/generate-vapid.js scripts/security-test.js scripts/smoke-test.js scripts/theme-test.js scripts/trust-core-test.js scripts/attention-core-test.js scripts/delight-core-test.js scripts/performance-budget-test.js scripts/backup.js scripts/backup-cli-test.js scripts/notification-leakage-test.js scripts/service-worker-call-push-test.js scripts/call-core-test.js scripts/call-media-test.js scripts/message-core-test.js scripts/local-search-test.js scripts/collaboration-core-test.js scripts/constellation-core-test.js scripts/legacy-message-compat-test.js"
+  },
+  "dependencies": {
+    "@scure/bip39": "^2.4.0",
+    "@simplewebauthn/server": "^14.1.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "livekit-client": "^2.25.0",
+    "livekit-server-sdk": "^2.20.1",
+    "qrcode": "^1.5.4",
+    "shamir-secret-sharing": "^0.0.4",
+    "socket.io": "^4.8.1",
+    "web-push": "^4.0.0"
+  },
+  "allowScripts": {
+    "sqlite3@5.1.7": true,
+    "sqlite3@6.0.1": true
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "socket.io-client": "^4.8.4"
+  }
+}

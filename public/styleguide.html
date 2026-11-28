@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-theme="midnight" data-mode="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <title>Orbit Chat — Orbital Glass style guide</title>
+    <link rel="stylesheet" href="/liquid-glass.css">
+    <link rel="stylesheet" href="/styleguide.css">
+    <script defer src="/styleguide.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#components">Skip to components</a>
+    <main class="guide-shell">
+      <header class="guide-header">
+        <div class="guide-brand">
+          <span class="orbit-mark" aria-hidden="true">◎</span>
+          <div><p class="eyebrow">ORBITAL GLASS</p><h1>Style guide</h1></div>
+        </div>
+        <div class="theme-controls" aria-label="Style guide previews">
+          <label for="theme-select">Theme</label>
+          <select id="theme-select" aria-label="Choose a theme preview">
+            <option value="midnight">Midnight</option><option value="arctic">Arctic</option>
+            <option value="aurora">Aurora</option><option value="lavender">Lavender</option>
+            <option value="rose">Rose</option><option value="obsidian">Obsidian</option>
+            <option value="solar">Solar</option><option value="sage">Sage Garden</option>
+            <option value="ember">Ember Glow</option><option value="tidepool">Tidepool</option>
+            <option value="dawn">Dawn</option>
+          </select>
+          <button id="mode-toggle" class="control-button" type="button" aria-pressed="false">Preview light mode</button>
+          <button id="direction-toggle" class="control-button" type="button" aria-pressed="false">Preview RTL</button>
+        </div>
+      </header>
+
+      <p class="guide-note" role="note">Current app themes are dark. Light mode and the Ring, Orbit, Pulse, and Knock examples are design previews; they are not shipped features.</p>
+
+      <section class="guide-section" aria-labelledby="surface-title">
+        <div class="section-heading"><div><p class="eyebrow">FOUNDATION</p><h2 id="surface-title">Space · Ring · Object</h2></div><span class="state-label">Material layers</span></div>
+        <div class="surface-grid">
+          <article class="surface space-surface"><span class="layer-index">01</span><h3>Space</h3><p>Background, wallpaper, and ambient light stay behind content.</p></article>
+          <article class="surface ring-surface"><span class="layer-index">02</span><h3>Ring</h3><p>Panels and settings group related controls with calm structure.</p></article>
+          <article class="surface object-surface"><span class="layer-index">03</span><h3>Object</h3><p>Messages, planets, and actions keep clear boundaries and focus.</p></article>
+        </div>
+      </section>
+
+      <section class="guide-section international-section" aria-labelledby="international-title">
+        <div class="section-heading"><div><p class="eyebrow">GLOBAL TEXT</p><h2 id="international-title">Script and direction samples</h2></div><span class="state-label">No remote fonts</span></div>
+        <div class="international-samples"><p lang="ar" dir="rtl">مرحبًا، كيف كان يومك؟</p><p lang="he" dir="rtl">היי, איך עבר היום שלך?</p><p lang="hi" dir="ltr">नमस्ते, आपका दिन कैसा रहा?</p><p lang="ja" dir="ltr">こんにちは。今日はどうでしたか？</p></div>
+      </section>
+
+      <div id="components" class="component-grid">
+        <section class="guide-section" aria-labelledby="rings-title">
+          <div class="section-heading"><div><p class="eyebrow">RELATIONSHIPS · PREVIEW</p><h2 id="rings-title">Rings and planets</h2></div><span class="state-label">Labeled + shaped</span></div>
+          <div class="ring-list">
+            <div class="ring-row"><span class="planet core" aria-hidden="true">R</span><span class="ring-mark core-mark" aria-hidden="true"></span><strong>Riya</strong><span class="ring-label">Core</span><span class="gravity-glow" aria-label="Unread activity"></span></div>
+            <div class="ring-row"><span class="planet close" aria-hidden="true">A</span><span class="ring-mark close-mark" aria-hidden="true"></span><strong>Aman</strong><span class="ring-label">Close</span></div>
+            <div class="ring-row"><span class="planet known" aria-hidden="true">M</span><span class="ring-mark known-mark" aria-hidden="true"></span><strong>Mina</strong><span class="ring-label">Known</span></div>
+            <div class="ring-row"><span class="planet distant" aria-hidden="true">S</span><span class="ring-mark distant-mark" aria-hidden="true"></span><strong>Sam</strong><span class="ring-label">Distant</span></div>
+          </div>
+          <div class="orbit-map" role="img" aria-label="Orbit preview with Core, Close, Known, and Distant rings; each planet has a visible label in the companion list">
+            <div class="orbit-track track-distant"><span class="orbit-dot dot-distant"></span><div class="orbit-track track-known"><span class="orbit-dot dot-known"></span><div class="orbit-track track-close"><span class="orbit-dot dot-close"></span><div class="orbit-track track-core"><span class="orbit-dot dot-core"></span><span class="orbit-center">You</span></div></div></div></div>
+          </div>
+          <p class="component-caption">Orbit view preview · the classic list remains available.</p>
+          <p class="component-caption">Ring assignments are private to the owner. Color is paired with a text label and shape.</p>
+        </section>
+
+        <section class="guide-section" aria-labelledby="messages-title">
+          <div class="section-heading"><div><p class="eyebrow">CONVERSATION</p><h2 id="messages-title">Message states</h2></div></div>
+          <div class="message-stack">
+            <article class="message-card incoming"><span class="state-label">Incoming</span><p>Want to walk after lunch?</p><small>Riya · 12:04</small></article>
+            <article class="message-card outgoing"><span class="state-label">Sent · Pulse preview</span><p>Yes, that works for me.</p><span class="intent-chip">Reply when free</span><small>12:05 · Sent</small></article>
+            <article class="message-card reply"><span class="state-label">Reply · Edited</span><blockquote>“Want to walk after lunch?”</blockquote><p>Let’s meet at 1.</p><small>Edited · history available to participants</small></article>
+            <article class="message-card tombstone"><span class="state-label">Deleted</span><p>This message was deleted. Someone may have already seen or copied it.</p></article>
+            <article class="message-card attachment-error"><span class="state-label">Attachment · Error</span><p>Couldn’t download this file.</p><button type="button" class="sample-button">Try again</button></article>
+            <div class="message-meta-states" aria-label="Delivery and message-type previews"><span>Sent</span><span>Delivered</span><span>Seen · per-ring preview</span><span>👍 2</span><span>Poll · 3 votes</span><span>Loop · due tomorrow</span><span>Decision</span><span>Sealed capsule</span><span>System update</span></div>
+          </div>
+        </section>
+
+        <section class="guide-section" aria-labelledby="composer-title">
+          <div class="section-heading"><div><p class="eyebrow">COMPOSER</p><h2 id="composer-title">Writing and sending</h2></div><span class="state-label">Default · Reply · Upload</span></div>
+          <div class="reply-context"><span>Replying to Riya</span><button type="button" class="quiet-button" aria-label="Remove reply context">×</button><p>Want to walk after lunch?</p></div>
+          <div class="attachment-tray"><span>Photo · encrypted before upload</span><span class="progress-track"><i></i></span><button type="button" class="quiet-button" aria-label="Remove attached photo">Remove</button></div>
+          <div class="composer-demo" role="group" aria-label="Style guide composer example">
+            <button class="sample-button icon-sample" type="button" aria-label="Add attachment">＋</button>
+            <label class="visually-hidden" for="composer-example">Message</label><input id="composer-example" type="text" placeholder="Write a message…" autocomplete="off">
+            <button class="sample-button" type="button" aria-label="Record a voice message">Voice</button>
+            <button class="primary-button" type="button">Send</button>
+          </div>
+          <p class="component-caption">Focus example: <button class="sample-button forced-focus" type="button">Visible keyboard focus</button></p>
+          <p class="component-caption">Disabled example: <button class="sample-button" type="button" disabled>Send unavailable</button></p>
+        </section>
+
+        <section class="guide-section" aria-labelledby="attention-title">
+          <div class="section-heading"><div><p class="eyebrow">ATTENTION · PREVIEW</p><h2 id="attention-title">Pulse and Knock</h2></div></div>
+          <div class="pulse-card"><span class="state-label">Reply intent</span><p>No reply needed</p><div class="chip-row"><span class="intent-chip">FYI</span><span class="intent-chip">Reply when free</span><span class="intent-chip deadline">Need answer by 16:00</span></div></div>
+          <div class="knock-card"><span class="state-label">Focus · Knock grouped quietly</span><p>Free to talk?</p><div class="chip-row"><button class="sample-button" type="button">Yes</button><button class="sample-button" type="button">In 10 min</button><button class="sample-button" type="button">Text me</button></div></div>
+        </section>
+
+        <section class="guide-section" aria-labelledby="palette-title">
+          <div class="section-heading"><div><p class="eyebrow">NAVIGATION · PREVIEW</p><h2 id="palette-title">Command palette and sheet</h2></div><span class="state-label">Keyboard-first</span></div>
+          <div class="command-palette" role="search" aria-label="Command palette preview"><label for="command-example">Search actions</label><input id="command-example" type="search" placeholder="Type a command…" value="/remind"><ul role="listbox" aria-label="Command results"><li role="option" aria-selected="true"><kbd>/remind</kbd><span>Remind me about a message</span></li><li role="option"><kbd>/poll</kbd><span>Create a poll</span></li><li role="option"><kbd>/focus</kbd><span>Set a quiet window</span></li></ul></div>
+          <div class="bottom-sheet-preview" role="group" aria-label="Mobile bottom sheet preview"><div class="sheet-handle" aria-hidden="true"></div><span class="state-label">Message actions</span><button class="sheet-action" type="button">Reply</button><button class="sheet-action" type="button">Copy as quote</button><button class="sheet-action" type="button">Save for later</button></div>
+          <p class="component-caption">Escape closes the palette or sheet; focus returns to the control that opened it.</p>
+        </section>
+
+        <section class="guide-section" aria-labelledby="calls-title">
+          <div class="section-heading"><div><p class="eyebrow">CALLS</p><h2 id="calls-title">Call surface</h2></div><span class="state-label">Current call security is not app-level E2EE</span></div>
+          <div class="call-card">
+            <span class="planet close call-planet" aria-hidden="true">A</span><h3>Aman</h3><p class="call-status" role="status" aria-live="polite">Reconnecting · checking the network</p>
+            <div class="quality-row"><span class="quality-bars" aria-hidden="true">▂ ▄ ▆</span><span>Fair · network delay detected</span></div>
+            <div class="call-actions"><button type="button" class="sample-button" aria-pressed="false">Mute</button><button type="button" class="sample-button" aria-pressed="true">Video off</button><button type="button" class="danger-button">End call</button></div>
+          </div>
+          <p class="component-caption">Other documented states: incoming, connecting, connected, ended, permission denied, and unsupported device.</p>
+        </section>
+
+        <section class="guide-section" aria-labelledby="states-title">
+          <div class="section-heading"><div><p class="eyebrow">SYSTEM FEEDBACK</p><h2 id="states-title">Empty, loading, offline, error</h2></div></div>
+          <div class="state-grid">
+            <article class="state-card"><span class="state-label">Empty</span><h3>No conversations yet</h3><p>Connect with someone to start a private chat.</p><button class="sample-button" type="button">Find a person</button></article>
+            <article class="state-card loading-state"><span class="state-label">Loading</span><h3>Opening this conversation</h3><p>Messages stay on this device until they can be decrypted.</p></article>
+            <article class="state-card offline-state"><span class="state-label">Offline</span><h3>You’re offline</h3><p>Your message is still here. It will send when you reconnect.</p><button class="sample-button" type="button">Retry</button></article>
+            <article class="state-card error-state"><span class="state-label">Error</span><h3>Couldn’t load the attachment</h3><p>Your other messages are unchanged. Check your connection and try again.</p><button class="sample-button" type="button">Try again</button></article>
+          </div>
+        </section>
+
+        <section class="guide-section" aria-labelledby="settings-title">
+          <div class="section-heading"><div><p class="eyebrow">PREFERENCES</p><h2 id="settings-title">Settings and onboarding</h2></div></div>
+          <div class="settings-card"><nav aria-label="Settings example"><button type="button" class="settings-tab active" aria-current="page">Appearance</button><button type="button" class="settings-tab">Privacy</button><button type="button" class="settings-tab">Audio</button></nav><div class="settings-content"><h3>Appearance</h3><label for="contrast-example">Contrast preview</label><select id="contrast-example"><option>System preference</option><option>High contrast</option></select><p class="saved-state" role="status">Saved on this device.</p></div></div>
+          <div class="onboarding-card"><span class="state-label">Onboarding · recovery setup</span><p class="step-count">STEP 2 OF 3</p><h3>Keep a Recovery Key somewhere safe</h3><p>It can restore encrypted history. Orbit cannot recover it if you lose both your password and this key.</p><label class="confirm-row"><input type="checkbox"> I saved the key somewhere safe</label><button class="primary-button" type="button">Continue</button></div>
+        </section>
+      </div>
+
+      <footer class="guide-footer"><p>Keyboard check: Tab to each control; focus stays visible. This page uses local CSS, system fonts, and no trackers or remote assets.</p><a href="/">Return to Orbit Chat</a></footer>
+    </main>
+  </body>
+</html>

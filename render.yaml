@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: orbit-chat-test
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 24.15.0
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: REGISTRATION_MODE
+        value: invite
+      - key: REGISTRATION_INVITE_CODE
+        generateValue: true
+      - key: REGISTRATION_MAX_ACCOUNTS
+        value: "5"
+      - key: DATA_DIR
+        value: /tmp/orbit-data
+      - key: UPLOAD_DIR
+        value: /tmp/orbit-uploads
+      - key: LOG_LEVEL
+        value: info
